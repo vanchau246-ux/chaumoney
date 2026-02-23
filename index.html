@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where's Chau Money?</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+font-family:system-ui;
+background:#0f172a;
+color:white;
+text-align:center;
+margin:0;
+padding:20px;
+}
+
+.card{
+background:#1e293b;
+padding:20px;
+margin:20px auto;
+border-radius:16px;
+max-width:420px;
+box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+input,select,button{
+width:90%;
+padding:12px;
+margin:6px;
+border-radius:10px;
+border:none;
+font-size:16px;
+}
+
+button{
+background:#38bdf8;
+color:black;
+font-weight:bold;
+cursor:pointer;
+}
+
+h1{
+margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>💰 Where's Chau Money?</h1>
+
+<div class="card">
+<h2>Dashboard</h2>
+<p>Tổng thu: <b id="income">0</b></p>
+<p>Tổng chi: <b id="expense">0</b></p>
+<p>Còn lại: <b id="balance">0</b></p>
+</div>
+
+<div class="card">
+<h2>Thêm giao dịch</h2>
+
+<input type="date" id="date">
+
+<select id="type">
+<option value="income">Thu</option>
+<option value="expense">Chi</option>
+</select>
+
+<select id="category">
+<option>Ăn uống</option>
+<option>Di chuyển</option>
+<option>Mua sắm</option>
+<option>Hóa đơn</option>
+<option>Giải trí</option>
+<option>Đầu tư</option>
+<option>Tiết kiệm</option>
+<option>Khác</option>
+</select>
+
+<input type="number" id="amount" placeholder="Số tiền">
+<input type="text" id="note" placeholder="Ghi chú">
+
+<button onclick="addTransaction()">Thêm giao dịch</button>
+</div>
+
+<div class="card">
+<h2>Biểu đồ chi tiêu</h2>
+<canvas id="chart"></canvas>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("moneyData")) || [];
+
+function save(){
+localStorage.setItem("moneyData", JSON.stringify(data));
+render();
+}
+
+function addTransaction(){
+let t={
+date:date.value,
+type:type.value,
+category:category.value,
+amount:Number(amount.value),
+note:note.value
+};
+data.push(t);
+save();
+}
+
+function render(){
+
+let income=0;
+let expense=0;
+let categories={};
+
+data.forEach(t=>{
+if(t.type==="income"){
+income+=t.amount;
+}else{
+expense+=t.amount;
+categories[t.category]=(categories[t.category]||0)+t.amount;
+}
+});
+
+incomeEl.innerText=income;
+expenseEl.innerText=expense;
+balanceEl.innerText=income-expense;
+
+drawChart(categories);
+}
+
+let chart;
+
+function drawChart(obj){
+
+let ctx=document.getElementById("chart");
+
+let labels=Object.keys(obj);
+let values=Object.values(obj);
+
+if(chart) chart.destroy();
+
+chart=new Chart(ctx,{
+type:"pie",
+data:{
+labels:labels,
+datasets:[{
+data:values
+}]
+}
+});
+}
+
+render();
+</script>
+
+</body>
+</html>
